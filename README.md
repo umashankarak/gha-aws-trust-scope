@@ -47,8 +47,8 @@ src/
   resolve_permissions.py, pipeline.py, classify_v3.py
                        collection, filter and classifier (needs a GitHub token)
   rq2_collect.py       reads run-history metadata from the GitHub REST API
-  make_coder_package.py, serve_coding.py
-                       build and serve the blind coding page used by both coders
+  make_coder_package.py
+                       build the blind coding page used by both coders
 SHA256SUMS             checksums of every file
 ```
 
