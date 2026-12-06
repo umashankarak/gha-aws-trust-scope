@@ -235,7 +235,7 @@ def fisher_two_sided(a, n1, b, n2):
 def rq2_numbers():
     ns = argparse.Namespace(coded=str(DATA / "coded_v3.csv"), out=str(DATA / "rq2"), report=str(RES / "rq2"), quiet=True)
     d = rq2_detail.main(ns)
-    S = "RQ2 run history (Section 4.5; Table 8)"
+    S = "RQ2 run history (Section 4.5; Table 7)"
     status = d["_status"]
     files = read_csv(DATA / "rq2" / "files.csv")
     check(S, "Target and control files; repositories", [158, 146], [len(files), len({f["repo"] for f in files})])
@@ -250,7 +250,7 @@ def rq2_numbers():
             "  of which from pull_request", "  of which from push", "  of which from workflow_dispatch",
             "Credential step failed on a non-default branch"]
     for name, paper in cols.items():
-        check(S, f"Table 8 column '{name}'", paper, [d[name]["row"][k] for k in keys])
+        check(S, f"Table 7 column '{name}'", paper, [d[name]["row"][k] for k in keys])
     check(S, "Mixed repositories left out", 2, d["Mixed"]["row"]["Repositories"])
     check(S, "Target repositories with a credential workflow on push to any branch", 16,
           d["Target-only"]["row"]["A credential workflow runs on push to any branch"])
@@ -294,7 +294,7 @@ def rq3_numbers():
             "Reference S2 with P3b": {k for k, v in gold.items() if v == ("S2", "P3b")},
             "Classifier S2, any breadth": {k for k, r in coded.items() if r["trust_v3"] == "S2"},
             "Classifier S3r or S4, any breadth": {k for k, r in coded.items() if r["trust_v3"] in ("S3r", "S4")}}
-    S = "RQ3 scanners (Section 4.6; Table 7)"
+    S = "RQ3 scanners (Section 4.6; Table 8)"
     check(S, "Scanned files; CDK TypeScript files not scanned", [630, 176],
           [len(scanned), sum(1 for k, r in coded.items() if k not in scanned and r["path"].lower().endswith(".ts"))])
     tools = ["Checkov", "Trivy", "KICS"]
@@ -308,8 +308,8 @@ def rq3_numbers():
         L.append(f"| {label} | {len(s)} | {len(sc)} | " + " | ".join(f"{v}/{len(sc)}" for v in vals) + " |")
         if label in exp:
             n, nsc, paper = exp[label]
-            check(S, f"Table 7 '{label}': files, scannable", [n, nsc], [len(s), len(sc)])
-            check(S, f"Table 7 '{label}': trust/permission files per tool", paper, vals)
+            check(S, f"Table 8 '{label}': files, scannable", [n, nsc], [len(s), len(sc)])
+            check(S, f"Table 8 '{label}': trust/permission files per tool", paper, vals)
     ref_a = sets["Reference S2 with P3a"]
     ref_b = sets["Reference S2 with P3b"]
     ext = lambda k: coded[k]["path"].rsplit(".", 1)[-1].lower()

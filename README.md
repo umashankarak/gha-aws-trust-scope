@@ -23,8 +23,8 @@ The script recomputes every count, share, kappa, interval, test and scanner figu
 | Section 3.5, Table 5: agreement between coders | `results/validation/stage1_report.md` | `data/validation/labels_A.csv`, `labels_B.csv` |
 | Table 5: classifier against reference labels and against coder B | `results/validation/stage2_report.md` | `data/validation/sample.csv`, `reference_labels.csv`, `labels_B.csv` |
 | Eq. (1), Table 5: corrected shares and intervals | `results/validation/stage2_report.md`, `estimates.csv` | `data/validation/*`, `data/coded_v3.csv` |
-| Section 4.5, Table 8 (run history), Fisher's tests | `results/rq2/rq2_detail.md`, `results/CHECK.md` | `data/rq2/*`, `data/coded_v3.csv` |
-| Section 4.6, Table 7 (scanner recall) | `results/rq3/rq3_recall.md` | `data/rq3/*`, `data/validation/*` |
+| Section 4.5, Table 7 (run history), Fisher's tests | `results/rq2/rq2_detail.md`, `results/CHECK.md` | `data/rq2/*`, `data/coded_v3.csv` |
+| Section 4.6, Table 8 (scanner recall) | `results/rq3/rq3_recall.md` | `data/rq3/*`, `data/validation/*` |
 
 Bootstrap intervals use 2,000 resamples with seed 20261130, so they reproduce exactly.
 
@@ -44,7 +44,7 @@ evidence/, demo-kit/   the owned-account check in Section 3.1: scripts that set 
 src/
   reproduce.py         recomputes and checks every number in the paper
   validate_coding.py   agreement, adjudication sheet, corrected prevalence (Eq. 1)
-  rq2_detail.py        repository-level run-history analysis (Table 8)
+  rq2_detail.py        repository-level run-history analysis (Table 7)
   rq3_scanners.py      prepares files for the scanners and classifies their findings
   collect.py, gh.py, deployedness.py, classify.py, permissions.py,
   resolve_permissions.py, pipeline.py, classify_v3.py

@@ -74,34 +74,34 @@
 | Validation (Sections 3.5, 4.3; Table 5) | Corrected share S2xP3a (%, 95% CI) | (11.6, 10.5, 13.5) | (11.6, 10.5, 13.5) | PASS |
 | Validation (Sections 3.5, 4.3; Table 5) | Corrected share S2xP3b (%, 95% CI) | (18.9, 16.4, 21.8) | (18.9, 16.4, 21.8) | PASS |
 | Validation (Sections 3.5, 4.3; Table 5) | Corrected share S2xP3any (%, 95% CI) | (32.0, 29.1, 35.5) | (32.0, 29.1, 35.5) | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Target and control files; repositories | [158, 146] | [158, 146] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Non-default credential success, target vs control (%) | [42, 39] | [42, 39] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Repositories reachable / gone | [140, 6] | [140, 6] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Table 8 column 'Target-only' | [89, 52, 22, 15, 5, 6, 5] | [89, 52, 22, 15, 5, 6, 5] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Table 8 column 'Target-only, single-trust' | [76, 42, 17, 12, 2, 6, 4] | [76, 42, 17, 12, 2, 6, 4] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Table 8 column 'Control-only' | [49, 41, 16, 3, 10, 5, 6] | [49, 41, 16, 3, 10, 5, 6] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Table 8 column 'Control-only, single-trust' | [41, 34, 12, 2, 7, 3, 3] | [41, 34, 12, 2, 7, 3, 3] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Mixed repositories left out | 2 | 2 | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Target repositories with a credential workflow on push to any branch | 16 | 16 | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Single-trust target: successful pull-request runs | 217 | 217 | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Control: push runs / all successful non-default runs | [227, 359] | [227, 359] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Pinned-main control: with runs, with pull-request success | [5, 1] | [5, 1] | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Pinned-main control: pull-request runs | 40 | 40 | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Fisher p, pull-request success, target vs control | 0.016 | 0.016 | PASS |
-| RQ2 run history (Section 4.5; Table 8) | Fisher p, same, single-trust | 0.016 | 0.016 | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Scanned files; CDK TypeScript files not scanned | [630, 176] | [630, 176] | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Table 7 'Reference S2 with P3a': files, scannable | [37, 28] | [37, 28] | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Table 7 'Reference S2 with P3a': trust/permission files per tool | [0, 18, 0, 1, 0, 7] | [0, 18, 0, 1, 0, 7] | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Table 7 'Reference S2 with P3b': files, scannable | [58, 49] | [58, 49] | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Table 7 'Reference S2 with P3b': trust/permission files per tool | [2, 33, 0, 5, 0, 30] | [2, 33, 0, 5, 0, 30] | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | CDK TypeScript files among reference S2xP3a and S2xP3b | [9, 9] | [9, 9] | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | CloudFormation files among the 28 scannable S2xP3a | 11 | 11 | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | CKV_AWS_274 (AdministratorAccess) files among the 28 | 14 | 14 | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Trivy permission findings on S2xP3a all from the PassRole check | True | True | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | KICS permission findings on S2xP3a all escalation or full-privilege queries | True | True | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Checkov trust findings on classifier S2 files | 10/230 | 10/230 | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Checkov trust findings on classifier S3r/S4 files | 2/177 | 2/177 | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Checkov OIDC findings by check | {'CKV_AWS_393': 7, 'CKV_AWS_358': 6} | {'CKV_AWS_358': 6, 'CKV_AWS_393': 7} | PASS |
-| RQ3 scanners (Section 4.6; Table 7) | Trivy and KICS OIDC findings | [0, 0] | [0, 0] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Target and control files; repositories | [158, 146] | [158, 146] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Non-default credential success, target vs control (%) | [42, 39] | [42, 39] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Repositories reachable / gone | [140, 6] | [140, 6] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Table 7 column 'Target-only' | [89, 52, 22, 15, 5, 6, 5] | [89, 52, 22, 15, 5, 6, 5] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Table 7 column 'Target-only, single-trust' | [76, 42, 17, 12, 2, 6, 4] | [76, 42, 17, 12, 2, 6, 4] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Table 7 column 'Control-only' | [49, 41, 16, 3, 10, 5, 6] | [49, 41, 16, 3, 10, 5, 6] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Table 7 column 'Control-only, single-trust' | [41, 34, 12, 2, 7, 3, 3] | [41, 34, 12, 2, 7, 3, 3] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Mixed repositories left out | 2 | 2 | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Target repositories with a credential workflow on push to any branch | 16 | 16 | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Single-trust target: successful pull-request runs | 217 | 217 | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Control: push runs / all successful non-default runs | [227, 359] | [227, 359] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Pinned-main control: with runs, with pull-request success | [5, 1] | [5, 1] | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Pinned-main control: pull-request runs | 40 | 40 | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Fisher p, pull-request success, target vs control | 0.016 | 0.016 | PASS |
+| RQ2 run history (Section 4.5; Table 7) | Fisher p, same, single-trust | 0.016 | 0.016 | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Scanned files; CDK TypeScript files not scanned | [630, 176] | [630, 176] | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Table 8 'Reference S2 with P3a': files, scannable | [37, 28] | [37, 28] | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Table 8 'Reference S2 with P3a': trust/permission files per tool | [0, 18, 0, 1, 0, 7] | [0, 18, 0, 1, 0, 7] | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Table 8 'Reference S2 with P3b': files, scannable | [58, 49] | [58, 49] | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Table 8 'Reference S2 with P3b': trust/permission files per tool | [2, 33, 0, 5, 0, 30] | [2, 33, 0, 5, 0, 30] | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | CDK TypeScript files among reference S2xP3a and S2xP3b | [9, 9] | [9, 9] | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | CloudFormation files among the 28 scannable S2xP3a | 11 | 11 | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | CKV_AWS_274 (AdministratorAccess) files among the 28 | 14 | 14 | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Trivy permission findings on S2xP3a all from the PassRole check | True | True | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | KICS permission findings on S2xP3a all escalation or full-privilege queries | True | True | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Checkov trust findings on classifier S2 files | 10/230 | 10/230 | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Checkov trust findings on classifier S3r/S4 files | 2/177 | 2/177 | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Checkov OIDC findings by check | {'CKV_AWS_393': 7, 'CKV_AWS_358': 6} | {'CKV_AWS_358': 6, 'CKV_AWS_393': 7} | PASS |
+| RQ3 scanners (Section 4.6; Table 8) | Trivy and KICS OIDC findings | [0, 0] | [0, 0] | PASS |
 
 101 of 101 numbers match the manuscript.
