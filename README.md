@@ -1,160 +1,103 @@
-# gha-aws-trust-scope
+# Branch-open trust in GitHub Actions OIDC federation to AWS
 
-Code, codebook and data for the paper
+Code, codebook and data for the paper *Branch-Open Trust in GitHub Actions OIDC Federation to AWS: A Measurement of Trust Scope and Permissions in Public Infrastructure Code*. This release covers codebook v3 only. Every number in the paper can be recomputed from the files here.
 
-> Kalaiah U. *Repository-level trust, branch-level gaps: A measurement study of GitHub Actions
-> access to Amazon Web Services in public infrastructure code.* Submitted to PLOS ONE, 2026.
+## Quick start: check the paper's numbers
 
-The study collected public Terraform, CloudFormation and AWS CDK files that define an AWS IAM
-trust for the GitHub Actions OIDC issuer (`token.actions.githubusercontent.com`), graded each
-trust on who can assume the role (S0 to S4) and what the role can do (P0 to P3), validated the
-classifier against blind human labels, and corrected the prevalence estimates for the measured
-classifier error. Every number in the paper can be recomputed from the files here.
+Python 3.9 or later, standard library only, no network.
 
-## Quick start: check the paper's numbers (about one minute)
-
-Requires Python 3.9 or newer. No third-party packages are needed. Run from the repository root.
-
-```bash
-python3 tests/run_all.py
-python3 src/verify_numbers.py
-python3 src/correct_estimates.py --out data/
-python3 src/score_labels.py --out data/ --labels data/labels_holdout.csv --sample label_holdout_sample.csv
+```
+python3 src/reproduce.py
 ```
 
-Expected results:
-
-| Command | Expected output |
-|---|---|
-| `tests/run_all.py` | `ALL SUITES PASS` |
-| `src/verify_numbers.py` | one `[OK]` line per figure in the paper, ending `0 mismatch(es)` |
-| `src/correct_estimates.py` | S2 x P3 corrected 21.0% [11.6%, 31.0%]; loose x broad 25.1% [14.0%, 36.8%]; loose share 40.2% [23.8%, 54.6%] (fixed seed, so identical on every run) |
-| `src/score_labels.py` | trust: kappa 0.710, weighted accuracy 0.802; breadth: kappa 0.689, weighted accuracy 0.832 |
-
-`correct_estimates.py` rewrites `data/corrected_estimates.csv` with identical values, and
-`score_labels.py` writes `data/label_disagreements_holdout.csv` (the same rows as
-`data/S1_Table_holdout_disagreements.csv`).
+The script recomputes every count, share, kappa, interval, test and scanner figure in the paper, compares each with the value printed in the manuscript, and writes `results/CHECK.md` (paper value, recomputed value, PASS or FAIL). It ends with `79 of 79 numbers match the manuscript.` and exits with code 0 when all match. It takes under a minute.
 
 ## Where each item in the paper comes from
 
-| Paper item | File(s) | Script |
+| Paper item | Recomputed in | Inputs |
 |---|---|---|
-| Table 3, Fig 2 (funnel) | `data/coded_resolved.csv` | `verify_numbers.py` |
-| Table 4 (trust scope, raw and corrected) | `data/coded_resolved.csv`, `data/corrected_estimates.csv` | `correct_estimates.py` |
-| Table 5, Fig 3 (trust x breadth) | `data/coded_resolved.csv` | `verify_numbers.py` |
-| Table 6 (headline measures) | `data/corrected_estimates.csv` | `correct_estimates.py` |
-| Tables 7 to 9 (agreement) | `data/label_holdout_sample.csv`, `data/labels_holdout.csv` | `score_labels.py` |
-| Table 10 (sensitivity) | `data/analysis_extra.txt` | `analysis_extra.py` (needs source files, see below) |
-| Table 11 (demonstration) | `evidence/cloudtrail-redacted.json` | `demo-kit/` |
-| S1 Appendix (codebook) | `CODEBOOK.md` | |
-| S1 Table (held-out disagreements) | `data/S1_Table_holdout_disagreements.csv` | `score_labels.py` |
-| S1 File (this archive) | this repository, release v1.0 | |
-| S2 File (demonstration evidence) | `evidence/` | `demo-kit/evidence.sh` |
+| Section 3.1 counts (6,716 candidates, 1,977 excluded, 806 kept) | `results/CHECK.md` | `data/coded_v3.csv` |
+| Table 3 (trust codes) | `results/classifier_tables.md` | `data/coded_v3.csv` |
+| Table 4 (trust by permission breadth), headline 39 of 341 | `results/classifier_tables.md` | `data/coded_v3.csv` |
+| Table 6 (sensitivity) | `results/classifier_tables.md` | `data/coded_v3.csv` (columns `kept_strict`, `t2_trust`, `t2_breadth`, `p3a_poweruser_only`) |
+| Section 3.5, Table 5: agreement between coders | `results/validation/stage1_report.md` | `data/validation/labels_A.csv`, `labels_B.csv` |
+| Table 5: classifier against reference labels and against coder B | `results/validation/stage2_report.md` | `data/validation/sample.csv`, `reference_labels.csv`, `labels_B.csv` |
+| Eq. (1), Table 5: corrected shares and intervals | `results/validation/stage2_report.md`, `estimates.csv` | `data/validation/*`, `data/coded_v3.csv` |
+| Section 4.5, Table 8 (run history), Fisher's tests | `results/rq2/rq2_detail.md`, `results/CHECK.md` | `data/rq2/*`, `data/coded_v3.csv` |
+| Section 4.6, Table 7 (scanner recall) | `results/rq3/rq3_recall.md` | `data/rq3/*`, `data/validation/*` |
+
+Bootstrap intervals use 2,000 resamples with seed 20261130, so they reproduce exactly.
 
 ## Repository layout
 
-| Path | Contents |
-|---|---|
-| `CODEBOOK.md` | Codebook v2: trust-scope codes S0 to S4, U1, U3; permission codes P0 to P3, PU2; rules 1 to 7; changes from v1 |
-| `VERSION` | Classifier version 2.2, frozen on 12 October 2026 before held-out labeling |
-| `src/` | Collection (`collect.py`, `gh.py`), deployedness filter (`deployedness.py`), trust classifier (`classify.py`), permission resolver (`permissions.py`, `resolve_permissions.py`), pipeline (`pipeline.py`), labeling page generator (`make_label_sheet.py`), scoring (`score_labels.py`, `diagnose_disagreements.py`), error correction (`correct_estimates.py`), sensitivity analyses (`analysis_extra.py`), number check (`verify_numbers.py`) |
-| `tests/`, `fixtures/` | Hand-coded example trust policies and regression tests for the classifier and filter |
-| `data/` | Coded dataset, samples, human labels and outputs (identifiers hashed; see below) |
-| `evidence/` | Demonstration record: redacted CloudTrail events, the workflow that was run, checksums of the unredacted originals |
-| `demo-kit/` | Scripts to repeat the demonstration in your own AWS account and GitHub repository |
+```
+CODEBOOK.md            coding rules for codebook v3, as given to both coders
+data/
+  coded_v3.csv         classifier output for every candidate file (hashed identifiers)
+  validation/          the 220-item sample, both coders' labels, the reference labels
+  rq2/                 GitHub Actions run-history metadata for RQ2
+  rq3/                 Checkov, Trivy and KICS findings for RQ3
+results/               written by src/reproduce.py
+src/
+  reproduce.py         recomputes and checks every number in the paper
+  validate_coding.py   agreement, adjudication sheet, corrected prevalence (Eq. 1)
+  rq2_detail.py        repository-level run-history analysis (Table 8)
+  rq3_scanners.py      prepares files for the scanners and classifies their findings
+  collect.py, gh.py, deployedness.py, classify.py, permissions.py,
+  resolve_permissions.py, pipeline.py, classify_v3.py
+                       collection, filter and classifier (needs a GitHub token)
+  rq2_collect.py       reads run-history metadata from the GitHub REST API
+  make_coder_package.py, serve_coding.py
+                       build and serve the blind coding page used by both coders
+SHA256SUMS             checksums of every file
+```
 
 ## Data dictionary
 
-`data/coded_resolved.csv`: one row per candidate file found by code search (6,716 rows).
+Identifiers. `key` identifies a file, `repo` a repository (`repo_` + 12 hex), `path` a file path (`file_` + 12 hex + the original extension). All are keyed hashes (HMAC-SHA-256) with a private salt, so they join across files but cannot be reversed or looked up.
+
+`data/coded_v3.csv`, one row per candidate file:
 
 | Column | Meaning |
 |---|---|
-| `key` | Hashed file identifier; joins to the sample and label files |
-| `repo` | Hashed repository identifier (files from the same repository share it) |
-| `path` | Hashed file path; the original file extension is kept |
-| `frame`, `shard` | Search frame (file type) and file-size band that found the file |
-| `kept` | `True` if the file passed the deployedness filter (806 files) |
-| `kept_strict` | `True` if the repository met all four deployment signals |
-| `exclusions` | Hard-exclusion reasons, separated by `;` (empty if none) |
-| `signals_passed` | Number of the four deployment signals the repository met |
-| `rung` | Trust-scope code: S0 to S4, U1, U3, or PARSE_ERROR |
-| `aud_constrained` | `True` if the trust also checks the `aud` claim |
-| `sub_format` | Form of the subject patterns: `historical` (owner/repo names), `immutable` (contains `@`), `mixed`, or `none` |
-| `perm_breadth` | Permission code from the trust file alone |
-| `perm_breadth_final` | Permission code after explicit cross-file links (used in the paper): P0 to P3, PU2 |
-| `perm_source` | `same-file`, `cross-file` or `unresolved` |
+| `frame`, `shard` | search frame and size band that found the file |
+| `kept`, `kept_strict` | passes at least 3 of the 4 deployedness signals; passes all 4 |
+| `exclusions`, `signals_passed` | hard exclusions (for example tutorial paths); number of signals passed |
+| `rung`, `trust_v3` | trust code under codebook v2 and v3 (Table 1) |
+| `perm_breadth_final`, `breadth_v3` | permission breadth under v2 and v3 (Table 2) |
+| `perm_source` | `same-file`, `cross-file` (resolved through a linked file) or `unresolved` |
+| `aud_constrained`, `sub_format` | audience condition present; subject claim format |
+| `sub_patterns` | the role's subject patterns, with owner and repository names replaced by `<owner>` and `<repo>` |
+| `reason` | the classifier's one-line rationale for the trust code |
+| `t2_trust`, `t2_breadth` | codes for files added when the threshold is lowered to 2 signals (Table 6); empty otherwise |
+| `p3a_poweruser_only` | S2-with-P3a file whose only administrator-level grant is `PowerUserAccess` (Table 6) |
 
-Sample and label files:
+`data/validation/sample.csv`: `item_id`, `key`, sampling `stratum`, stratum size `stratum_N` (files the classifier placed in that stratum), and the classifier's codes. Strata S2×P3a, S2×P3b, S2×PCDK and S0/S1 are complete censuses. `labels_A.csv` and `labels_B.csv`: each coder's `trust`, `breadth` and `confidence`. `reference_labels.csv`: both coders' codes, `status` (agree or disagree) and the adjudicated `gold_trust` and `gold_breadth`.
 
-| File | Columns |
-|---|---|
-| `label_sample.csv` | Development-round sample (167 files): `key`, `repo`, `path`, `stratum` (classifier code used for stratification), `stratum_size` (kept files in that stratum) |
-| `label_holdout_sample.csv` | Held-out sample (50 files), same columns |
-| `labels_pass1.csv` | Author's blind labels for the development round (codebook v1): `key`, `human_rung`, `human_breadth` |
-| `labels_holdout.csv` | Author's blind labels for the held-out round (codebook v2), same columns |
-| `S1_Table_holdout_disagreements.csv` | Held-out files where classifier and author disagree: classifier and author codes on both axes |
-| `corrected_estimates.csv` | `measure`, `raw`, `corrected`, `ci_low`, `ci_high` (95% bootstrap interval, 5,000 replicates, seed 20261012) |
-| `analysis_extra.txt` | Funnel, `StringEquals` check, rule 5 sensitivity, single-role subset and cross-tabs |
+`data/rq2/`: `files.csv` lists the target files (S2 with P3a, P3b or PCDK) and control files (S3r or S4 with the same codes); `repos.jsonl` holds each repository's status, default branch, archive flag and, for each workflow that uses `aws-actions/configure-aws-credentials`, its triggers; `runs.csv` holds one row per workflow run with `is_default`, `event`, run and credential-step conclusions and the run date. Branch names, run ids and workflow paths are not released.
 
-`N/A` in the `human_breadth` column of a label file marks files that are not AWS GitHub trusts (U3).
+`data/rq3/`: `scanned.csv` lists the 630 files given to the scanners; `findings.csv` holds one row per failed check (`tool`, `key`, `check_id`, `rule` title); `versions.txt` gives the scanner versions and scan date. How a check is classified as a trust or permission finding is set in `src/rq3_scanners.py`.
 
 ## What is not included, and why
 
-The paper reports results in aggregate and does not name any repository with a loose or broad
-configuration. For that reason:
+The infrastructure files themselves, repository names and paths, raw scanner output (which quotes code), branch names and the coders' free-text notes are not released. They would identify third-party repositories, several of which hold administrator-level roles that any branch can assume. Owners of the most exposed configurations are notified before publication. The file list can be made available to the journal's editor on request for verification.
 
-* the 6,716 downloaded source files are not redistributed;
-* repository names, file paths and file keys are replaced by salted HMAC-SHA256 hashes (the
-  salt is withheld), consistently across all files so the tables still join;
-* free-text columns that can quote repository names (classifier reasons, matched subject
-  patterns, permission evidence, labeling notes) are omitted;
-* a few test fixtures derived from real files have had owner names and AWS account numbers
-  replaced with placeholders;
-* the AWS account ID in the demonstration evidence is replaced by `ACCOUNT_ID`.
-
-Steps that need the original files (`analysis_extra.py`, re-running `classify.py` on the
-sample) cannot be run from this repository; their outputs are included. Researchers who need
-the underlying file list for verification can contact the author.
+Without the source files, the classifier cannot be rerun on this sample, but it can be run on a new one (below), and every step after classification is reproducible from the released data.
 
 ## Collecting a new sample
 
-The collection is reproducible in method but not in content: code search results change over
-time, so a new run will not match the 28 to 29 September 2026 snapshot. With a GitHub token that
-has read-only access to public repositories (no scopes needed):
+With a GitHub token in `GITHUB_TOKEN`:
 
-```bash
-export GITHUB_TOKEN=...
-python3 src/collect.py --out data_new/
-python3 src/pipeline.py --out data_new/
-python3 src/resolve_permissions.py --out data_new/
+```
+python3 src/collect.py --out data/
+python3 src/pipeline.py --out data/
+python3 src/resolve_permissions.py --out data/
+python3 src/classify_v3.py --data data
 ```
 
-Optional: `pip install pyyaml` enables the CloudFormation YAML parser.
-
-## Demonstration
-
-`demo-kit/README.md` repeats the owned-infrastructure test: one role trusting every branch of a
-repository, one trusting only `main`, and a workflow that tries both from `main` and from a new,
-unreviewed branch. Use it only with an AWS account and a GitHub repository that you own.
-
-## Re-running the collection: what to expect
-
-The numbers in the paper come from a snapshot taken on 28 and 29 September 2026. A new run of
-`collect.py` and `pipeline.py` will not return the same files: repositories are deleted, renamed
-or made private, files are edited, new repositories appear, and GitHub's code-search index
-changes. Expect different counts and similar proportions. The paper's estimates are checked
-against the frozen snapshot, which is what `data/coded_resolved.csv` contains, and every reported
-figure can be recomputed from it with `src/verify_numbers.py`.
-
-The original files and the unhashed repository list are not published, because doing so would
-identify roles that can be assumed from any branch or any repository. Editors and reviewers who
-need them to check individual classifications can request them from the author; they will be
-shared privately and not redistributed.
+Run history (RQ2): `python3 src/rq2_collect.py --coded data/coded_v3.csv --out data/rq2`, then `python3 src/rq2_detail.py --coded data/coded_v3.csv --out data/rq2`.
+Scanners (RQ3): `python3 src/rq3_scanners.py prepare`, run the three printed scanner commands, then `python3 src/rq3_scanners.py score`.
 
 ## Licenses
 
-Code: MIT (`LICENSE`). Data, evidence and codebook: CC BY 4.0 (`DATA_LICENSE.md`).
-
-## Citation and contact
-
-Please cite the paper above. Umashankara Kalaiah, umashankarak@gmail.com
+Code: see `LICENSE`. Data: see `DATA_LICENSE.md`.

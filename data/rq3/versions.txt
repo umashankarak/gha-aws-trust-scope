@@ -1,0 +1,4 @@
+Checkov: 3.4.3
+Trivy: 0.77.0
+KICS: 2.2.3
+scan date: 2026-12-05
