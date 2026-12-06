@@ -39,6 +39,8 @@ data/
   rq3/                 Checkov, Trivy and KICS findings for RQ3
 results/               written by src/reproduce.py
 tests/, fixtures/      unit tests for the classifier on small example files: python3 tests/run_all.py
+evidence/, demo-kit/   the owned-account check in Section 3.1: scripts that set up two roles (one trusting every ref,
+                       one pinned to main) and the redacted CloudTrail record of the result
 src/
   reproduce.py         recomputes and checks every number in the paper
   validate_coding.py   agreement, adjudication sheet, corrected prevalence (Eq. 1)
