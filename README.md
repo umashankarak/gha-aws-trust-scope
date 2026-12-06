@@ -1,6 +1,6 @@
 # Branch-open trust in GitHub Actions OIDC federation to AWS
 
-Code, codebook and data for the paper *Branch-Open Trust in GitHub Actions OIDC Federation to AWS: A Measurement of Trust Scope and Permissions in Public Infrastructure Code*. This release covers codebook v3 only. Every number in the paper can be recomputed from the files here.
+Code, codebook and data for the paper *Branch-Open Trust in GitHub Actions OIDC Federation to AWS: A Measurement of Trust Scope and Permissions in Public Infrastructure Code*. This release covers codebook v3 only. Every result in Section 3.5, Section 4 and the abstract can be recomputed from the files here.
 
 ## Quick start: check the paper's numbers
 
@@ -10,7 +10,7 @@ Python 3.9 or later, standard library only, no network.
 python3 src/reproduce.py
 ```
 
-The script recomputes every count, share, kappa, interval, test and scanner figure in the paper, compares each with the value printed in the manuscript, and writes `results/CHECK.md` (paper value, recomputed value, PASS or FAIL). It ends with `79 of 79 numbers match the manuscript.` and exits with code 0 when all match. It takes under a minute.
+The script recomputes every count, share, kappa, interval, test and scanner figure in those sections, compares each with the value printed in the manuscript, and writes `results/CHECK.md` (paper value, recomputed value, PASS or FAIL). It ends with `101 of 101 numbers match the manuscript.` and exits with code 0 when all match. It takes under a minute.
 
 ## Where each item in the paper comes from
 
@@ -38,6 +38,7 @@ data/
   rq2/                 GitHub Actions run-history metadata for RQ2
   rq3/                 Checkov, Trivy and KICS findings for RQ3
 results/               written by src/reproduce.py
+tests/, fixtures/      unit tests for the classifier on small example files: python3 tests/run_all.py
 src/
   reproduce.py         recomputes and checks every number in the paper
   validate_coding.py   agreement, adjudication sheet, corrected prevalence (Eq. 1)
@@ -47,8 +48,8 @@ src/
   resolve_permissions.py, pipeline.py, classify_v3.py
                        collection, filter and classifier (needs a GitHub token)
   rq2_collect.py       reads run-history metadata from the GitHub REST API
-  make_coder_package.py
-                       build the blind coding page used by both coders
+  make_coder_package.py, serve_coding.py
+                       build and serve the blind coding page used by both coders
 SHA256SUMS             checksums of every file
 ```
 

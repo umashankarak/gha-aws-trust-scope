@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from math import comb
@@ -105,10 +106,19 @@ def classifier_numbers():
     pu = sum(1 for r in K if r["t"] == "S2" and r["b"] == "P3a" and r["pu"])
     check(S, "Table 6: headline without PowerUserAccess-only files", 35, 39 - pu)
     check(S, "Table 6: that share (%)", 10.3, pct(39 - pu, m["graded"]))
+    check(S, "Parse error files", 1, tc["PARSE_ERROR"])
+    check(S, "Graded trust with no visible permissions (PU2)", 182, sum(1 for r in graded if r["b"] == "PU2"))
+    for t, paper in (("S2", 22.5), ("S3r", 11.8), ("S4", 27.4)):
+        row_n = sum(tab[(t, b)] for b in B_GRADED)
+        check(S, f"P3a share of the {t} row (%)", paper, pct(tab[(t, "P3a")], row_n))
+    check(S, "PCDK files in all / in the S2 row", [12, 5], [sum(tab[(t, "PCDK")] for t in T_GRADED), tab[("S2", "PCDK")]])
+    check(S, "S2 with P3b and PCDK shares (%)", [16.1, 1.5], [pct(tab[("S2", "P3b")], m["graded"]), pct(tab[("S2", "PCDK")], m["graded"])])
+    check(S, "PowerUserAccess-only files among the 39", 4, pu)
     st = joint([r for r in K if r["strict"]])
     check(S, "Table 6: all 4 signals, graded files", 32, st["graded"])
     check(S, "Table 6: all 4 signals, S2 with P3a", 2, st["S2xP3a"])
     check(S, "Table 6: all 4 signals, S2 with any P3", 8, st["S2xP3any"])
+    check(S, "Table 6: all 4 signals, shares (%)", [6.2, 25.0], [st["S2xP3a_pct"], st["S2xP3any_pct"]])
     extra = [{"t": r["t2_trust"], "b": r["t2_breadth"]} for r in R if r["t2_trust"]]
     t2 = joint(K + extra)
     check(S, "Table 6: files added at 2 signals", 1936, len(extra))
@@ -117,6 +127,9 @@ def classifier_numbers():
     check(S, "Table 6: 2 signals, S2 with P3a (%)", 10.7, t2["S2xP3a_pct"])
     check(S, "Table 6: 2 signals, S2 with any P3", 316, t2["S2xP3any"])
     check(S, "Table 6: 2 signals, S2 with any P3 (%)", 27.0, t2["S2xP3any_pct"])
+    shares = [m["S2xP3any_pct"], t2["S2xP3any_pct"], st["S2xP3any_pct"]]
+    check(S, "Any-P3 share across variants lies between 25% and 29%", True, all(25.0 <= x <= 29.05 for x in shares))
+    check(S, "Below the signal threshold", 3933, sum(1 for r in R if not r["exclusions"] and r["kept"] != "True"))
 
     L = ["# Classifier tables (codebook v3)", "", "## Table 3: trust codes of the 806 kept files", "",
          "| Code | Files | % of kept | % of graded |", "|---|---|---|---|"]
@@ -179,6 +192,17 @@ def validation_numbers():
     for label, paper, pairs in rows:
         check(S, f"{label}: kappa, 95% CI", paper, kk_(pairs))
     check(S, "Items in the sample", 220, len(ids))
+    sz = Counter(kk[i]["stratum"] for i in ids)
+    census = {"S2xP3a": 39, "S2xP3b": 55, "S2xPCDK": 5, "S0S1": 19}
+    check(S, "Census strata sizes S2xP3a, S2xP3b, S2xPCDK, S0S1", list(census.values()), [sz[c] for c in census])
+    rand = {h: n for h, n in sz.items() if h not in census}
+    check(S, "Random strata: number, files in all, smallest, largest", [9, 102, 10, 12],
+          [len(rand), sum(rand.values()), min(rand.values()), max(rand.values())])
+    check(S, "Items in breadth agreement: coders, classifier vs reference", [210, 209],
+          [len(gA), sum(1 for i in ids if G[i]["trust"] != "U3")])
+    miss = Counter((G[i]["trust"], G[i]["breadth"]) for i in ids if kk[i]["stratum"] == "S2xP3a"
+                   and (G[i]["trust"], G[i]["breadth"]) != ("S2", "P3a"))
+    check(S, "The 3 unconfirmed S2-with-P3a files are S2 with P3b", {("S2", "P3b"): 3}, dict(miss))
     dis_t = sum(A[i]["trust"] != B[i]["trust"] for i in ids)
     dis_b = sum(A[i]["breadth"] != B[i]["breadth"] for i in ids)
     dis = sum(A[i]["trust"] != B[i]["trust"] or A[i]["breadth"] != B[i]["breadth"] for i in ids)
@@ -213,6 +237,12 @@ def rq2_numbers():
     d = rq2_detail.main(ns)
     S = "RQ2 run history (Section 4.5; Table 8)"
     status = d["_status"]
+    files = read_csv(DATA / "rq2" / "files.csv")
+    check(S, "Target and control files; repositories", [158, 146], [len(files), len({f["repo"] for f in files})])
+    t_, c_ = d["Target-only"]["row"], d["Control-only"]["row"]
+    sk, wk = "Credential step succeeded on a non-default branch", "Has recorded runs of such a workflow"
+    check(S, "Non-default credential success, target vs control (%)", [42, 39],
+          [round(100 * t_[sk] / t_[wk]), round(100 * c_[sk] / c_[wk])])
     check(S, "Repositories reachable / gone", [140, 6], [status.get("ok", 0), status.get("gone", 0)])
     cols = {"Target-only": [89, 52, 22, 15, 5, 6, 5], "Target-only, single-trust": [76, 42, 17, 12, 2, 6, 4],
             "Control-only": [49, 41, 16, 3, 10, 5, 6], "Control-only, single-trust": [41, 34, 12, 2, 7, 3, 3]}
@@ -280,6 +310,24 @@ def rq3_numbers():
             n, nsc, paper = exp[label]
             check(S, f"Table 7 '{label}': files, scannable", [n, nsc], [len(s), len(sc)])
             check(S, f"Table 7 '{label}': trust/permission files per tool", paper, vals)
+    ref_a = sets["Reference S2 with P3a"]
+    ref_b = sets["Reference S2 with P3b"]
+    ext = lambda k: coded[k]["path"].rsplit(".", 1)[-1].lower()
+    check(S, "CDK TypeScript files among reference S2xP3a and S2xP3b", [9, 9],
+          [sum(ext(k) == "ts" for k in ref_a), sum(ext(k) == "ts" for k in ref_b)])
+    check(S, "CloudFormation files among the 28 scannable S2xP3a", 11,
+          sum(ext(k) in ("yaml", "yml", "json") for k in ref_a & scanned))
+    by_check = defaultdict(set)
+    for f in read_csv(D / "findings.csv"):
+        if f["key"] in ref_a and not RQ3.NOT_AWS_RE.search(f["rule"]) and RQ3.IAM_RULE_RE.search(f["rule"]):
+            by_check[(f["tool"], f["check_id"], f["rule"])].add(f["key"])
+    check(S, "CKV_AWS_274 (AdministratorAccess) files among the 28", 14,
+          max([len(v) for (t, c, _), v in by_check.items() if t == "Checkov" and c == "CKV_AWS_274"] or [0]))
+    check(S, "Trivy permission findings on S2xP3a all from the PassRole check", True,
+          all("pass role" in r.lower() for (t, _, r) in by_check if t == "Trivy") and any(t == "Trivy" for (t, _, _) in by_check))
+    check(S, "KICS permission findings on S2xP3a all escalation or full-privilege queries", True,
+          all(re.search(r"privilege escalation|full privileges|full permissions|exfiltration", r, re.I)
+              for (t, _, r) in by_check if t == "KICS"))
     s2 = sets["Classifier S2, any breadth"] & scanned
     s34 = sets["Classifier S3r or S4, any breadth"] & scanned
     check(S, "Checkov trust findings on classifier S2 files", "10/230", f"{len(s2 & hit['Checkov']['trust'])}/{len(s2)}")
